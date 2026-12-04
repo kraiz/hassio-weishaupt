@@ -11,7 +11,7 @@ from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
-    OptionsFlow,
+    OptionsFlowWithReload,
 )
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -114,7 +114,9 @@ class WeishauptWemConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(step_id="reconfigure")
 
 
-class WeishauptOptionsFlow(OptionsFlow):
+# The coordinator fixes its interval at construction, so option changes reload the entry.
+# No update listener: it would also fire on the data change of Re-detect, which reloads on its own.
+class WeishauptOptionsFlow(OptionsFlowWithReload):
     """Change the poll interval after setup."""
 
     async def async_step_init(
