@@ -17,7 +17,13 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import WeishauptDataUpdateCoordinator
-from .sensor import DEVICE_GROUP_MODELS, DEVICE_GROUP_NAMES, _device_identifier, _is_group_active, _via_device_id
+from .sensor import (
+    DEVICE_GROUP_MODELS,
+    DEVICE_GROUP_NAMES,
+    _device_identifier,
+    _is_group_active,
+    _via_device_id,
+)
 from .sensors import ALL_SENSORS, WeishauptDeviceGroup, WeishauptSensorDefinition
 
 _LOGGER = logging.getLogger(__name__)
@@ -71,17 +77,20 @@ class WeishauptButtonEntity(CoordinatorEntity[WeishauptDataUpdateCoordinator], B
     def device_info(self) -> DeviceInfo:
         """Return device info so the entity is attached to the correct device."""
         group = self._sensor_def.group
-        info = DeviceInfo(
+        if group is WeishauptDeviceGroup.SG:
+            return DeviceInfo(
+                identifiers={_device_identifier(self._entry.entry_id, group)},
+                name=f"Weishaupt {DEVICE_GROUP_NAMES.get(group, group.value)}",
+                manufacturer="Weishaupt",
+                model=DEVICE_GROUP_MODELS.get(group, "Unknown"),
+            )
+        return DeviceInfo(
             identifiers={_device_identifier(self._entry.entry_id, group)},
             name=f"Weishaupt {DEVICE_GROUP_NAMES.get(group, group.value)}",
             manufacturer="Weishaupt",
             model=DEVICE_GROUP_MODELS.get(group, "Unknown"),
+            via_device_id=_via_device_id(self.hass, self._entry.entry_id),
         )
-        if group is not WeishauptDeviceGroup.SG:
-            via_device_id = _via_device_id(self.hass, self._entry.entry_id)
-            if via_device_id is not None:
-                info["via_device_id"] = via_device_id
-        return info
 
     async def async_press(self) -> None:
         """Trigger the warm-water push by writing 1 to the register."""

@@ -26,7 +26,12 @@ from .parsing import (
     decode_module_attributes,
     extract_value_segment,
 )
-from .sensors import ALL_SENSORS, OPTIONAL_GROUPS, WeishauptDeviceGroup, WeishauptSensorDefinition
+from .sensors import (
+    ALL_SENSORS,
+    OPTIONAL_GROUPS,
+    WeishauptDeviceGroup,
+    WeishauptSensorDefinition,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -164,18 +169,20 @@ class WeishauptSensorEntity(
     def device_info(self) -> DeviceInfo:
         """Return device info for this sensor."""
         group = self._sensor_def.group
-        device_info = DeviceInfo(
+        if group is WeishauptDeviceGroup.SG:
+            return DeviceInfo(
+                identifiers={_device_identifier(self._entry.entry_id, group)},
+                name=f"Weishaupt {DEVICE_GROUP_NAMES.get(group, group.value)}",
+                manufacturer="Weishaupt",
+                model=DEVICE_GROUP_MODELS.get(group, "Unknown"),
+            )
+        return DeviceInfo(
             identifiers={_device_identifier(self._entry.entry_id, group)},
             name=f"Weishaupt {DEVICE_GROUP_NAMES.get(group, group.value)}",
             manufacturer="Weishaupt",
             model=DEVICE_GROUP_MODELS.get(group, "Unknown"),
+            via_device_id=_via_device_id(self.hass, self._entry.entry_id),
         )
-        if group is not WeishauptDeviceGroup.SG:
-            via_device_id = _via_device_id(self.hass, self._entry.entry_id)
-            if via_device_id is not None:
-                device_info["via_device_id"] = via_device_id
-
-        return device_info
 
     @property
     def available(self) -> bool:  # type: ignore[override]
