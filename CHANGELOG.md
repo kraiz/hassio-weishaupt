@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix: *Re-detect optional modules* reloads the integration once instead of twice. Renaming the entry no longer reloads it.
+
 ## 0.4.1 - 2026-11-26
 
 - Fix: Signed sensors no longer report a valid -1 (raw `0xFFFF` / `0xFFFFFFFF`) as unavailable. On the outdoor temperature sensor this left gaps in the history graph whenever the outdoor temperature was exactly -0.1 °C. Only the most negative value (`0x8000` / `0x80000000`) is treated as unavailable on signed sensors. Refs #27.
