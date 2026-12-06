@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Fix: *Re-detect optional modules* reloads the integration once instead of twice. Renaming the entry no longer reloads it.
+- Fix: *Re-detect optional modules* reloads the integration once instead of twice. Renaming the entry no longer reloads it. Refs #29.
 - Fix: Device info sets `via_device_id` as a keyword argument instead of a dict item. Home Assistant 2027.12 stops accepting the dict form; the sensor, button, select and switch entities are affected. Refs #28.
 
 ## 0.4.1 - 2026-11-26
