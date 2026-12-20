@@ -207,6 +207,24 @@ switch = load_module(
 class SensorDefinitionTests(unittest.TestCase):
     """Test register metadata used to poll sensor values."""
 
+    def test_previous_day_heat_sensors_use_total_state_class(self) -> None:
+        """Previous-day energy values are valid totals for long-term statistics."""
+        keys = {
+            "wtc_tageswaermemenge_vortag_gesamt",
+            "wtc_tageswaermemenge_vortag_heizen",
+            "wtc_tageswaermemenge_vortag_ww",
+        }
+
+        for definition in sensors.ALL_SENSORS:
+            if definition.key in keys:
+                self.assertEqual(
+                    definition.state_class,
+                    sensors.SensorStateClass.TOTAL,
+                )
+                keys.remove(definition.key)
+
+        self.assertEqual(keys, set())
+
     def test_hk1_heating_curve_registers(self) -> None:
         """Both HK1 curve settings use hardware-validated registers."""
         expected = {

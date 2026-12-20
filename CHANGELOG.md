@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 - 2026-12-20
+
+- Fix: Restore `TOTAL` as the state class for the three "Tageswärmemenge Vortag" energy sensors. This is valid for their `ENERGY` device class and allows their daily values to be recorded in long-term statistics. The cumulative `*_kumuliert` sensors remain unchanged for the Energy dashboard. Refs #31.
+
 ## 0.4.2 - 2026-12-06
 
 - Fix: *Re-detect optional modules* reloads the integration once instead of twice. Renaming the entry no longer reloads it. Refs #29.
